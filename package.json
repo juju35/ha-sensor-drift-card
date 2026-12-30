@@ -15,7 +15,7 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs && node --check dist/ha-sensor-drift-card.js",
     "test": "node --test test/*.test.mjs",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include=src/** test/*.test.mjs",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=dist/ha-sensor-drift-card.js test/*.test.mjs",
     "screenshots": "npm run build && node scripts/screenshots/stills.mjs"
   },
   "license": "MIT",

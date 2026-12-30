@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parse } from "css-tree";
 import { load, source } from "./source.mjs";
 const { compare, group, STYLE, STRINGS } = load();
@@ -57,7 +59,26 @@ test("English bundle and 21 complete dictionaries", async () => {
     if (lang !== "en") assert.ok(readFileSync(`dist/ha-sensor-drift-card.i18n.${lang}.js`, "utf8").includes(dict.weekly));
   }
 });
+function orphanScreenshots(folder, readme) {
+  // The first checkout has no captures until the App pushes them.
+  let files;
+  try {
+    files = readdirSync(folder);
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+  return files.filter(file => !file.startsWith(".") && !readme.includes(`screenshots/${file}`));
+}
+
 test("no orphan screenshots", () => {
-  const readme = readFileSync("README.md", "utf8");
-  for (const file of readdirSync("screenshots", { throwIfNoEntry: false }) || []) assert.ok(readme.includes(`screenshots/${file}`));
+  assert.deepEqual(orphanScreenshots("screenshots", readFileSync("README.md", "utf8")), []);
+});
+test("first checkout may lack the folder but an unlisted capture fails", t => {
+  const root = mkdtempSync(join(tmpdir(), "drift-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  assert.deepEqual(orphanScreenshots(join(root, "absent"), ""), []);
+  writeFileSync(join(root, "mini.png"), "");
+  assert.deepEqual(orphanScreenshots(root, ""), ["mini.png"]);
+  assert.deepEqual(orphanScreenshots(root, "screenshots/mini.png"), []);
 });

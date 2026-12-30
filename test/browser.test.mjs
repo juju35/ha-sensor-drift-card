@@ -91,3 +91,36 @@ test("picker, editor, input checks, errors and unavailable history", async () =>
   assert.match(await box.textContent(), /Select/);
   await page.close();
 });
+
+test("the scene follows the theme and the pill stays aligned with the title", async () => {
+  const page = await browser.newPage();
+  const box = await mount(page, true);
+  for (const width of [320, 375, 520]) {
+    await page.setViewportSize({ width, height: 640 });
+    const dimensions = await box.evaluate(el => {
+      const bounds = selector => el.querySelector(selector).getBoundingClientRect();
+      const center = selector => bounds(selector).top + bounds(selector).height / 2;
+      return [el.offsetHeight, el.scrollWidth, bounds("header i").width, Math.abs(center("strong") - center("span")) <= 1];
+    });
+    assert.deepEqual(dimensions, [90, width, 40, true]);
+  }
+  const states = await page.evaluate(() => {
+    const card = window.card;
+    const readings = [];
+    for (const status of ["drift", "offset", "stable", "missing"]) {
+      card.rows = card.rows.map(row => ({ ...row, status }));
+      card.draw();
+      const pill = card.box.querySelector("header span");
+      const led = card.box.querySelector("aside em");
+      readings.push([pill.textContent, getComputedStyle(pill).color, getComputedStyle(led, "::before").backgroundColor]);
+    }
+    return readings;
+  });
+  assert.deepEqual(states.map(row => row[0]), ["Drift", "Offset", "Stable", "Insufficient data"]);
+  assert.equal(new Set(states.map(row => row[1])).size, 4);
+  for (const [, color, led] of states) assert.equal(color, led);
+  assert.equal(await box.evaluate(el => el.classList.contains("night")), false);
+  await page.evaluate(() => window.card.setConfig({ illustration_theme: "night" }));
+  assert.equal(await box.evaluate(el => el.classList.contains("night") && !el.classList.contains("dark")), true);
+  await page.close();
+});

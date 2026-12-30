@@ -1,9 +1,9 @@
 import { group, compare, HOUR, WEEK, WINDOWS } from "./statistics.js";
-import { STYLE, render, strings } from "./view.js";
-import { pickerDefine } from "./card-picker.js";
+import { STYLE } from "./styles.js";
+import { render } from "./view.js";
 
-const SENSOR_DRIFT_VERSION = "__VERSION__";
-class DriftCard extends HTMLElement {
+
+export class DriftCard extends HTMLElement {
   static getStubConfig() {
     return { threshold: 0.5 };
   }
@@ -149,59 +149,3 @@ class DriftCard extends HTMLElement {
     if (focus) this.box.querySelector("button")?.focus({ preventScroll: true });
   }
 }
-class DriftMini extends DriftCard {
-  mini = true;
-}
-class DriftEditor extends HTMLElement {
-  setConfig(config) {
-    this.config = config;
-    this.update();
-  }
-  set hass(hass) {
-    this.ha = hass;
-    this.update();
-  }
-  update() {
-    if (!this.ha || !this.config) return;
-    const t = strings(this.ha);
-    if (!this.form) {
-      this.form = document.createElement("ha-form");
-      this.append(this.form);
-      this.form.addEventListener("value-changed", (event) => {
-        event.stopPropagation();
-        const config = { ...this.config, ...event.detail.value };
-        if (!event.detail.value.area) delete config.area;
-        this.config = config;
-        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
-      });
-    }
-    this.form.hass = this.ha;
-    this.form.computeLabel = (field) => t[field.name];
-    this.form.schema = [
-      { name: "area", selector: { area: {} } },
-      { name: "threshold", selector: { number: { min: 0.1, max: 100, step: 0.1, mode: "box" } } },
-      {
-        name: "illustration_theme",
-        selector: { select: { options: ["auto", "day", "night"].map((value) => ({ value, label: t[value] })) } },
-      },
-    ];
-    this.form.data = { threshold: 0.5, illustration_theme: "auto", ...this.config };
-  }
-}
-pickerDefine("sensor-drift-card", DriftCard);
-pickerDefine("sensor-drift-mini-card", DriftMini);
-pickerDefine("sensor-drift-card-editor", DriftEditor);
-window.customCards = window.customCards || [];
-for (const [type, name] of [
-  ["sensor-drift-card", "Sensor Drift"],
-  ["sensor-drift-mini-card", "Sensor Drift mini"],
-]) {
-  window.customCards.push({
-    type,
-    name,
-    description: "Compare nearby sensors over four weeks.",
-    preview: true,
-    documentationURL: "https://github.com/juju35/ha-sensor-drift-card",
-  });
-}
-console.info(`%c HA-SENSOR-DRIFT-CARD %c v${SENSOR_DRIFT_VERSION} `, "background:#08766d;color:#fff;font-weight:700", "");

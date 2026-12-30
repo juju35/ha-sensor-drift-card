@@ -1,3 +1,8 @@
 node_modules/
 dist/
 report/
+.DS_Store
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/

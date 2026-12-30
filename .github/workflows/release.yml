@@ -31,6 +31,7 @@ jobs:
       contents: read
 
   build:
+    if: github.ref == 'refs/heads/main'
     needs: [lint, validate, hacs]
     runs-on: ubuntu-latest
     # Debian 12 container (Node 22 included): apt goes to the Debian mirrors, not the runner's Ubuntu ones,
