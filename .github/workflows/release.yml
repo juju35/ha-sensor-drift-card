@@ -89,8 +89,8 @@ jobs:
       - name: Check build and notes
         if: steps.version.outputs.exists == 'false'
         run: |
-          npm test
           npm run check
+          npm test
           .github/scripts/release-notes.sh "${{ steps.version.outputs.version }}" "${{ steps.version.outputs.previous }}" > notes.md
           test -s notes.md
 
