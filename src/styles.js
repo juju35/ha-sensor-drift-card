@@ -46,15 +46,18 @@ section{overflow-wrap:anywhere}
 header>div:first-of-type{min-width:0;max-width:25%}
 header strong,header small,span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header span{position:relative;max-width:20%;font-size:13px;margin-top:7.5px}
-i,button{flex:none}
+i{flex:none}
 .row i{color:inherit}
 .row div{min-width:0;overflow-wrap:anywhere}
 .row span{max-width:48%;font-size:13px}
 .row b{display:block;margin-bottom:3px}
-button{color:inherit;border:1px solid color-mix(in srgb,var(--primary-text-color,currentColor) 18%,transparent);background:transparent;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;align-self:start;margin-top:3.5px;padding:0}
-button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
-button svg{width:19px}
-button[aria-expanded=true] svg{transform:rotate(180deg)}
+.zoom{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;z-index:2;top:5px;right:5px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#33506b;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.night .zoom{color:#fff;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.zoom:hover{background:rgba(255,255,255,.75)}
+.night .zoom:hover{background:rgba(255,255,255,.22)}
+.zoom:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.zoom svg{width:16px;height:16px}
+header.mini span{margin-right:24px}
 p{overflow-wrap:anywhere}
 footer{display:flex;justify-content:space-between;color:var(--m);padding:0 2% 5px 9%;font-size:13px}
 aside{right:24%}
@@ -77,7 +80,6 @@ header{padding:7px;gap:6px}
 header>div:first-of-type{max-width:37%}
 section{padding:10px}
 em{padding:5px 6px}
-header button{margin-top:-3px}
 header>i,header>div:first-of-type{align-self:start;margin-top:2px}
 header small{margin-top:8px}
 header.mini span{max-width:29%}

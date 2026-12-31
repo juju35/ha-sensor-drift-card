@@ -13,8 +13,12 @@ export class DriftCard extends HTMLElement {
   getCardSize() {
     return this.mini && !this.open ? 2 : 6 + (this.ids?.length || 1);
   }
+  getGridOptions() {
+    return this.mini && !this.open ? { columns: 6, min_columns: 6 } : { columns: 12, min_columns: 6 };
+  }
   constructor() {
     super();
+    this.retry = Infinity;
     this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = `<style>:host{display:block}${STYLE}</style><ha-card></ha-card>`;
     this.box = this.shadowRoot.querySelector("ha-card");
@@ -24,7 +28,7 @@ export class DriftCard extends HTMLElement {
       this.draw();
     });
     this.close = (event) => {
-      if (this.open && !event.composedPath().includes(this.box.querySelector("button"))) {
+      if (this.open && !event.composedPath().includes(this)) {
         this.open = false;
         this.draw();
       }
@@ -44,7 +48,11 @@ export class DriftCard extends HTMLElement {
     document.removeEventListener("click", this.close, true);
     clearTimeout(this.timer);
     this.visible = false;
-    this.open = false;
+    // Folded back at once: done when the card comes back on screen, it would move the page.
+    if (this.open) {
+      this.open = false;
+      this.draw();
+    }
   }
   setConfig(config) {
     const ids = config.entities;
@@ -72,10 +80,13 @@ export class DriftCard extends HTMLElement {
     return this.ha;
   }
   refresh() {
-    if (!this.visible || !this.ha || !this.config) return;
+    if (!this.ha || !this.config) return;
     const h = this.ha;
     const prior = this.selection;
     const now = Date.now();
+    // Off screen, the card only takes its place on the page (header, empty chart, a tile per sensor): it asks for no
+    // history, and does not grow when it scrolls into view.
+    if (!this.visible && prior && (this.ids.length || now < prior.until)) return;
     if (
       !prior ||
       prior.entities !== h.entities ||
@@ -87,15 +98,22 @@ export class DriftCard extends HTMLElement {
       this.selection = { entities: h.entities, devices: h.devices, until: now + 60000, signature: this.signature() };
     }
     const end = Math.floor(now / HOUR) * HOUR;
-    const key = JSON.stringify([this.ids, end, this.selection.signature, h.user?.id]);
-    if (this.key !== key || now >= this.retry) {
-      this.key = key;
-      this.retry = Infinity;
+    const sensors = JSON.stringify([this.ids, this.selection.signature, h.user?.id]);
+    if (this.sensors !== sensors) {
+      this.sensors = sensors;
+      this.loaded = null;
       this.rows = [];
       this.data = null;
       this.start = end - WINDOWS * WEEK * HOUR;
       this.phase = this.ids.length ? "loading" : "choose";
-      if (this.ids.length) this.load(key, end);
+    }
+    if (!this.visible) return this.draw();
+    // A new hour, or another try after an error: what is on screen stays there until the answer is in.
+    const key = `${sensors}${end}`;
+    if (this.ids.length && (this.loaded !== key || now >= this.retry)) {
+      this.loaded = key;
+      this.retry = Infinity;
+      this.load(key, end);
     }
     if (this.data && this.threshold !== this.config.threshold) {
       this.threshold = this.config.threshold;
@@ -113,26 +131,26 @@ export class DriftCard extends HTMLElement {
     return unit === "%" ? {} : { units: { temperature: unit } };
   }
   async load(key, end) {
-    const request = Symbol();
-    this.pending = request;
+    const start = end - WINDOWS * WEEK * HOUR;
     try {
       const data = await this.ha.callWS({
         type: "recorder/statistics_during_period",
         statistic_ids: this.ids,
-        start_time: new Date(this.start).toISOString(),
+        start_time: new Date(start).toISOString(),
         end_time: new Date(end).toISOString(),
         period: "hour",
         types: ["mean"],
         ...this.units(),
       });
-      if (request !== this.pending || key !== this.key) return;
+      if (key !== this.loaded) return;
       this.data = data || {};
+      this.start = start;
       this.threshold = undefined;
       this.phase = null;
     } catch {
-      if (request !== this.pending || key !== this.key) return;
+      if (key !== this.loaded) return;
       this.retry = Date.now() + 60000;
-      this.phase = "failed";
+      if (!this.data) this.phase = "failed";
     }
     queueMicrotask(() => this.refresh());
   }
