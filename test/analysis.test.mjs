@@ -46,9 +46,10 @@ test("charter and stylesheet syntax", () => {
       throw e;
     },
   });
-  for (const rule of ["height:90px", "border-radius:10px", "width:40px", "border:1px solid", "currentColor 8%", "font-size:13px"])
+  for (const rule of ["height:90px", "border-radius:10px", "width:40px", "width:24px;height:24px", "font-size:13px"])
     assert.ok(STYLE.includes(rule));
-  assert.match(STYLE, /button\{[^}]*background:transparent/);
+  // The only button is the frosted one of the mini card.
+  assert.match(STYLE, /\.zoom\{[^}]*background:rgba\(255,255,255,\.55\)/);
 });
 test("English bundle and 21 complete dictionaries", async () => {
   assert.equal(Object.keys(STRINGS).length, 22);

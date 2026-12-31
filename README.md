@@ -31,7 +31,7 @@ Choose a reference and compare up to six other sensors. The chart shows signed d
 
 ### Sensor Drift mini
 
-Open the chart with the chevron. Click elsewhere to collapse it. Both cards follow the Home Assistant theme.
+Open the chart with the round button at the top right. Click outside the card, or press the button again, to collapse it. Both cards follow the Home Assistant theme.
 
 ## Supported integrations
 
@@ -95,6 +95,7 @@ illustration_theme: auto
 
 | Option | Default | Editor | Meaning |
 |---|---|---|---|
+| `title` | Localized name of the card | both | Header text |
 | `area` | Automatic | both | Limit discovery to an area ID |
 | `entities` | Automatic | YAML only | Ordered list of 2–7 distinct sensors, overrides area |
 | `threshold` | 0.5 | both | 0.1–100 in steps of 0.1, in sensor units or percentage points for humidity |
@@ -109,7 +110,7 @@ illustration_theme: auto
 
 ## How it works
 
-The card requests the last 672 completed hours from Recorder when visible. It pairs hourly means by timestamp, subtracts the reference and takes the median for each consecutive 168-hour interval. At least 84 paired hours are required per interval. Weekly medians are rounded to one decimal before classification.
+The card requests the last 672 completed hours from Recorder when visible, then again every hour. The previous chart stays on screen until the new values are in. It pairs hourly means by timestamp, subtracts the reference and takes the median for each consecutive 168-hour interval. At least 84 paired hours are required per interval. Weekly medians are rounded to one decimal before classification.
 
 - **Insufficient data** means at least one week lacks coverage. Gaps stay blank.
 - **Stable** means the latest absolute difference is below the threshold.
@@ -129,7 +130,7 @@ npm run screenshots
 python3 scripts/check_screenshots.py
 ```
 
-The build combines the modules in `src/index.js` and splits the dictionaries under `src/i18n/`. The Screenshots workflow renders mock data in Chromium and the GitHub App commits the captures to the PR branch.
+The build combines the modules in `src/index.js`, splits the dictionaries under `src/i18n/` and minifies the result with esbuild. The Screenshots workflow renders mock data in Chromium and the GitHub App commits the captures to the PR branch.
 
 ### Releasing
 

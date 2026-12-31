@@ -7,13 +7,17 @@ const paths = {
     "M10 13V5C10 3.34 8.66 2 7 2S4 3.34 4 5V13C1.79 14.66 1.34 17.79 3 20S7.79 22.66 10 21 12.66 16.21 11 14C10.72 13.62 10.38 13.28 10 13M7 4C7.55 4 8 4.45 8 5V8H6V5C6 4.45 6.45 4 7 4M16.25 15.16L13.5 12.16L14.66 11L16.25 12.59L19.84 9L21 10.41L16.25 15.16",
   alert:
     "M17 13V7H19V13H17M17 17V15H19V17H17M13 13V5C13 3.3 11.7 2 10 2S7 3.3 7 5V13C4.8 14.7 4.3 17.8 6 20S10.8 22.7 13 21 15.7 16.2 14 14C13.7 13.6 13.4 13.3 13 13M10 4C10.6 4 11 4.4 11 5V8H9V5C9 4.4 9.4 4 10 4Z",
+  expand:
+    "M10,21V19H6.41L10.91,14.5L9.5,13.09L5,17.59V14H3V21H10M14.5,10.91L19,6.41V10H21V3H14V5H17.59L13.09,9.5L14.5,10.91Z",
+  collapse:
+    "M19.5,3.09L15,7.59V4H13V11H20V9H16.41L20.91,4.5L19.5,3.09M4,13V15H7.59L3.09,19.5L4.5,20.91L9,16.41V20H11V13H4Z",
   missing: "M15 13V5A3 3 0 0 0 9 5V13A5 5 0 1 0 15 13M12 4A1 1 0 0 1 13 5V8H11V5A1 1 0 0 1 12 4Z",
 };
 const escapeText = (value) =>
   String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const tone = (status) => ({ stable: "var(--a)", drift: "var(--r)", offset: "var(--warn)" })[status] || "var(--m)";
 const icon = (name) =>
-  `<i><svg viewBox="0 0 24 24" style="width:24px" aria-hidden="true"><path fill="currentColor" d="${paths[name] || paths.alert}"/></svg></i>`;
+  `<i><svg viewBox="0 0 24 24" style="width:24px" aria-hidden="true"><path fill="currentColor" d="${paths[name === "loading" ? "missing" : name] || paths.alert}"/></svg></i>`;
 const room = `<div class="window"></div><div class="plant">${[-65, -35, -10, 24, 55].map((a) => `<u style="transform:rotate(${a}deg)"></u>`).join("")}</div>`;
 const dash = ["", "7 3", "2 3", "10 3 2 3", "5 5", "12 5"];
 export function strings(hass) {
@@ -62,7 +66,10 @@ function chart(rows, threshold, start, t, format, name) {
   return `<svg role="img" aria-label="${t.weekly}" viewBox="0 0 440 140">${guides}${curves}</svg><footer>${Array.from({ length: 4 }, (_, i) => `<time>${dates.format(start + i * 168 * 3600000)}</time>`).join("")}</footer>`;
 }
 export function render(card) {
-  const { ha, ids, rows, config, mini, open, phase, start } = card;
+  const { ha, ids, config, mini, open, phase, start } = card;
+  // While the history loads, the same chart and the same tiles, without values: the card keeps its height.
+  const waiting = phase === "loading";
+  const rows = waiting ? ids.slice(1).map((id) => ({ id, values: [], status: "loading", latest: null })) : card.rows;
   const t = strings(ha);
   const status = phase || ["drift", "offset", "missing", "stable"].find((key) => rows.some((r) => r.status === key)) || "choose";
   const state = (id) => ha.states[id];
@@ -80,14 +87,15 @@ export function render(card) {
   const scene = ids.length
     ? `<aside><em><code>${reading(alert?.id || ids[1])}</code></em><em><code>${reading(ids[0])}</code></em></aside>`
     : "";
+  const zoom = open ? t.zoom_out : t.zoom_in;
   const toggle = mini
-    ? `<button aria-label="${t.details}" aria-expanded="${open}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.41 8.59 12 13.17 16.59 8.59 18 10 12 16 6 10Z"/></svg></button>`
+    ? `<button class="zoom" title="${zoom}" aria-label="${zoom}" aria-expanded="${!!open}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${open ? paths.collapse : paths.expand}"/></svg></button>`
     : "";
   const area = ha.entities?.[ids[0]];
   const label = ha.areas?.[area?.area_id || ha.devices?.[area?.device_id]?.area_id]?.name;
-  const header = `<header class="${mini ? "mini" : "full"}" style="--tone:${tone(status)}">${icon("chart")}<div><strong>Sensor Drift</strong><small>${escapeText(label || t.weekly)}</small></div>${room}${scene}<span title="${t[status]}">${t[status]}</span>${toggle}</header>`;
+  const header = `<header class="${mini ? "mini" : "full"}" style="--tone:${tone(status)}">${icon("chart")}<div><strong>${escapeText(config.title || t.name)}</strong><small>${escapeText(label || t.weekly)}</small></div>${room}${scene}<span title="${t[status]}">${t[status]}</span>${toggle}</header>`;
   if (mini && !open) return header;
-  if (phase) return `${header}<section role="status">${t[phase]}</section>`;
+  if (phase && !waiting) return `${header}<section role="status">${t[phase]}</section>`;
   const tiles = rows
     .map(
       ({ id, status, latest }, i) =>

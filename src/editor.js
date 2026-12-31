@@ -18,7 +18,7 @@ export class DriftEditor extends HTMLElement {
       this.form.addEventListener("value-changed", (event) => {
         event.stopPropagation();
         const config = { ...this.config, ...event.detail.value };
-        if (!event.detail.value.area) delete config.area;
+        for (const name of ["area", "title"]) if (!event.detail.value[name]) delete config[name];
         this.config = config;
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
       });
@@ -26,6 +26,7 @@ export class DriftEditor extends HTMLElement {
     this.form.hass = this.ha;
     this.form.computeLabel = (field) => t[field.name];
     this.form.schema = [
+      { name: "title", selector: { text: {} } },
       { name: "area", selector: { area: {} } },
       { name: "threshold", selector: { number: { min: 0.1, max: 100, step: 0.1, mode: "box" } } },
       {
