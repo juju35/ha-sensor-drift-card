@@ -14,6 +14,7 @@ export default {
   "failed": "Historik utilgængelig",
   "choose": "Vælg 2 til 7 sensorer med samme enhed",
   "area": "Område",
+  "animations": "Animationer",
   "illustration_theme": "Illustration",
   "auto": "Automatisk",
   "day": "Dag",

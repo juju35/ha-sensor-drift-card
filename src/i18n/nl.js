@@ -14,6 +14,7 @@ export default {
   "failed": "Geschiedenis niet beschikbaar",
   "choose": "Kies 2 tot 7 sensoren met dezelfde eenheid",
   "area": "Ruimte",
+  "animations": "Animaties",
   "illustration_theme": "Illustratie",
   "auto": "Automatisch",
   "day": "Dag",

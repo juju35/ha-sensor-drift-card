@@ -88,7 +88,7 @@ test("picker, editor, input checks, errors and unavailable history", async () =>
       c.constructor.getStubConfig().threshold,
     ];
   });
-  assert.deepEqual(info, [2, 4, 2, 0.5]);
+  assert.deepEqual(info, [2, 5, 2, 0.5]);
   await box.getByText("History unavailable", { exact: true }).first().waitFor();
   await page.evaluate(() => window.card.setConfig({ entities: ["sensor.missing", "sensor.central"] }));
   assert.match(await box.textContent(), /Select/);

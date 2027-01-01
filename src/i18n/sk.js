@@ -14,6 +14,7 @@ export default {
   "failed": "História nie je dostupná",
   "choose": "Vyberte 2 až 7 snímačov s rovnakou jednotkou",
   "area": "Oblasť",
+  "animations": "Animácie",
   "illustration_theme": "Ilustrácia",
   "auto": "Automaticky",
   "day": "Deň",

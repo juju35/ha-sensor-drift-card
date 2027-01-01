@@ -102,6 +102,7 @@ illustration_theme: auto
 | `area` | Automatic | both | Limit discovery to an area ID |
 | `entities` | Automatic | YAML only | Ordered list of 2–7 distinct sensors, overrides area |
 | `threshold` | 0.5 | both | 0.1–100 in steps of 0.1, in sensor units or percentage points for humidity |
+| `animations` | `true` | both | In the header, the sensor at fault goes from the reference to its own value and its light blinks; nothing moves while the sensors agree. `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | `auto` | both | Follow the theme or force `day` or `night` for the illustration |
 
 ## Screenshots
@@ -110,6 +111,12 @@ illustration_theme: auto
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-sensor-drift-card/main/screenshots/card.png" alt="Weekly differences" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-sensor-drift-card/main/screenshots/card-dark.png" alt="Weekly differences in dark mode" width="380"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-sensor-drift-card/main/screenshots/mini.png" alt="Compact summary" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-sensor-drift-card/main/screenshots/mini-dark.png" alt="Compact summary in dark mode" width="380"> |
+
+### Animations
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-sensor-drift-card/main/screenshots/drifting.gif" alt="the sensor at fault goes from the reference to its own value, light" width="380"> | <img src="https://raw.githubusercontent.com/juju35/ha-sensor-drift-card/main/screenshots/drifting-dark.gif" alt="the sensor at fault goes from the reference to its own value, dark" width="380"> |
 
 ## How it works
 

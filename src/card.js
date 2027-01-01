@@ -2,6 +2,10 @@ import { group, compare, HOUR, WEEK, WINDOWS } from "./statistics.js";
 import { STYLE } from "./styles.js";
 import { render } from "./view.js";
 
+// A header written again goes on moving from where it was: every loop counts from the same instant, that of the page.
+const keepLoops = (root) => {
+  for (const run of root.getAnimations?.() ?? []) if (run.effect.getTiming().iterations === Infinity) run.startTime = 0;
+};
 
 export class DriftCard extends HTMLElement {
   static getStubConfig() {
@@ -164,6 +168,7 @@ export class DriftCard extends HTMLElement {
     this.box.classList.toggle("night", !!night);
     const focus = this.shadowRoot.activeElement?.tagName === "BUTTON";
     this.box.innerHTML = html;
+    keepLoops(this.shadowRoot);
     if (focus) this.box.querySelector("button")?.focus({ preventScroll: true });
   }
 }

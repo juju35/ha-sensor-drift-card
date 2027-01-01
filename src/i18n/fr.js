@@ -14,6 +14,7 @@ export default {
   "failed": "Historique indisponible",
   "choose": "Choisissez 2 à 7 sondes de même unité",
   "area": "Pièce",
+  "animations": "Animations",
   "illustration_theme": "Illustration",
   "auto": "Automatique",
   "day": "Jour",

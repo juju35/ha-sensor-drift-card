@@ -14,6 +14,7 @@ export default {
   "failed": "Historia niedostępna",
   "choose": "Wybierz od 2 do 7 czujników z tą samą jednostką",
   "area": "Obszar",
+  "animations": "Animacje",
   "illustration_theme": "Ilustracja",
   "auto": "Automatycznie",
   "day": "Dzień",

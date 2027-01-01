@@ -1,6 +1,6 @@
 {
   "name": "ha-sensor-drift-card",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lovelace card to spot drifting sensors in Home Assistant: nearby sensors compared over several weeks",
   "repository": {
     "type": "git",

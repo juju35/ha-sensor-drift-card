@@ -14,6 +14,7 @@ export default {
   "failed": "Istoric indisponibil",
   "choose": "Alegeți între 2 și 7 senzori cu aceeași unitate",
   "area": "Zonă",
+  "animations": "Animații",
   "illustration_theme": "Ilustrație",
   "auto": "Automat",
   "day": "Zi",
