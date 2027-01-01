@@ -85,12 +85,13 @@ export function render(card) {
   };
   const alert = rows.find((row) => row.status === status);
   const shown = reading(alert?.id || ids[1]);
-  // The sensor at fault: its screen goes from the reference to its own value, in three steps.
+  // The sensor at fault: its screen goes from the reference to its own value, in three steps. The
+  // screen is as wide as the longest of them.
   const off = ["drift", "offset"].includes(status);
   const [from, to] = [ids[0], alert?.id].map((id) => Number(state(id)?.state?.trim() || Number.NaN));
   const suffix = unit === "K" ? " K" : unit === "%" ? "%" : "°";
   const steps = off && Number.isFinite(to - from) && shown !== reading(ids[0]) ? [0, 1, 2, 3].map((i) => numeric.format(from + ((to - from) * i) / 3) + suffix) : [];
-  const screen = steps.length ? `<b class="live">${shown}</b><b class="roll" aria-hidden="true"><u>${steps.join("<br>")}</u></b>` : shown;
+  const screen = steps.length ? `<b class="live" style="min-width:${Math.max(...steps.map((s) => s.length))}ch">${shown}</b><b class="roll" aria-hidden="true"><u>${steps.join("<br>")}</u></b>` : shown;
   const scene = ids.length
     ? `<aside><em><code>${screen}</code></em><em><code>${reading(ids[0])}</code></em></aside>`
     : "";
