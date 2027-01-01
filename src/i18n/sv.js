@@ -14,6 +14,7 @@ export default {
   "failed": "Historik saknas",
   "choose": "Välj 2 till 7 sensorer med samma enhet",
   "area": "Område",
+  "animations": "Animationer",
   "illustration_theme": "Illustration",
   "auto": "Automatiskt",
   "day": "Dag",

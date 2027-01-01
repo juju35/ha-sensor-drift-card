@@ -14,6 +14,7 @@ export default {
   "failed": "Istorija nije dostupna",
   "choose": "Izaberite od 2 do 7 senzora sa istom jedinicom",
   "area": "Oblast",
+  "animations": "Animacije",
   "illustration_theme": "Ilustracija",
   "auto": "Automatski",
   "day": "Dan",

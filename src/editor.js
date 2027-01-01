@@ -29,11 +29,12 @@ export class DriftEditor extends HTMLElement {
       { name: "title", selector: { text: {} } },
       { name: "area", selector: { area: {} } },
       { name: "threshold", selector: { number: { min: 0.1, max: 100, step: 0.1, mode: "box" } } },
+      { name: "animations", selector: { boolean: {} } },
       {
         name: "illustration_theme",
         selector: { select: { options: ["auto", "day", "night"].map((value) => ({ value, label: t[value] })) } },
       },
     ];
-    this.form.data = { threshold: 0.5, illustration_theme: "auto", ...this.config };
+    this.form.data = { threshold: 0.5, animations: true, illustration_theme: "auto", ...this.config };
   }
 }

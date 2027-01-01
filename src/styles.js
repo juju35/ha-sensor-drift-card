@@ -66,6 +66,21 @@ aside{right:24%}
 em:first-child:after{box-shadow:8px 0 0 -1px var(--tone)}
 aside em{position:relative}
 aside em:first-child:before{content:"";position:absolute;bottom:10px;right:9px;width:5px;height:5px;background:var(--tone);border-radius:50%;box-shadow:0 0 0 1px #fff8}
+code{position:relative}
+code .live,code .roll{color:inherit;display:block}
+/* The steps are only there while they roll. */
+.roll{position:absolute;inset:4px;overflow:hidden;opacity:0}
+.roll u{display:block;text-decoration:none;white-space:nowrap}
+@media (prefers-reduced-motion: no-preference) {
+.live{animation:drift-hide 6s linear infinite}
+.roll{animation:drift-show 6s linear infinite}
+.roll u{animation:drift-roll 6s ease-in-out infinite}
+.off aside em:first-child:before{animation:drift-blink 1.2s linear infinite}
+}
+@keyframes drift-hide{0%,100%{opacity:0}}
+@keyframes drift-show{0%,100%{opacity:1}}
+@keyframes drift-roll{0%,10%{transform:none}14%,22%{transform:translateY(-25%)}26%,34%{transform:translateY(-50%)}38%,100%{transform:translateY(-75%)}}
+@keyframes drift-blink{0%,45%,100%{opacity:1}50%,95%{opacity:.15}}
 @container(max-width:580px){.window,.plant{display:none}
 aside{right:28%;zoom:.85}
 }

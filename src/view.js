@@ -84,8 +84,15 @@ export function render(card) {
       : "—";
   };
   const alert = rows.find((row) => row.status === status);
+  const shown = reading(alert?.id || ids[1]);
+  // The sensor at fault: its screen goes from the reference to its own value, in three steps.
+  const off = ["drift", "offset"].includes(status);
+  const [from, to] = [ids[0], alert?.id].map((id) => Number(state(id)?.state?.trim() || Number.NaN));
+  const suffix = unit === "K" ? " K" : unit === "%" ? "%" : "°";
+  const steps = off && Number.isFinite(to - from) && shown !== reading(ids[0]) ? [0, 1, 2, 3].map((i) => numeric.format(from + ((to - from) * i) / 3) + suffix) : [];
+  const screen = steps.length ? `<b class="live">${shown}</b><b class="roll" aria-hidden="true"><u>${steps.join("<br>")}</u></b>` : shown;
   const scene = ids.length
-    ? `<aside><em><code>${reading(alert?.id || ids[1])}</code></em><em><code>${reading(ids[0])}</code></em></aside>`
+    ? `<aside><em><code>${screen}</code></em><em><code>${reading(ids[0])}</code></em></aside>`
     : "";
   const zoom = open ? t.zoom_out : t.zoom_in;
   const toggle = mini
@@ -93,7 +100,7 @@ export function render(card) {
     : "";
   const area = ha.entities?.[ids[0]];
   const label = ha.areas?.[area?.area_id || ha.devices?.[area?.device_id]?.area_id]?.name;
-  const header = `<header class="${mini ? "mini" : "full"}" style="--tone:${tone(status)}">${icon("chart")}<div><strong>${escapeText(config.title || t.name)}</strong><small>${escapeText(label || t.weekly)}</small></div>${room}${scene}<span title="${t[status]}">${t[status]}</span>${toggle}</header>`;
+  const header = `<header class="${mini ? "mini" : "full"}${off ? " off" : ""}" style="--tone:${tone(status)}">${icon("chart")}<div><strong>${escapeText(config.title || t.name)}</strong><small>${escapeText(label || t.weekly)}</small></div>${room}${scene}<span title="${t[status]}">${t[status]}</span>${toggle}</header>`;
   if (mini && !open) return header;
   if (phase && !waiting) return `${header}<section role="status">${t[phase]}</section>`;
   const tiles = rows

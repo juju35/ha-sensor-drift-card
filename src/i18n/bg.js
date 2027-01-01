@@ -14,6 +14,7 @@ export default {
   "failed": "Няма история",
   "choose": "Изберете от 2 до 7 сензора с еднаква единица",
   "area": "Зона",
+  "animations": "Анимации",
   "illustration_theme": "Илюстрация",
   "auto": "Автоматично",
   "day": "Ден",

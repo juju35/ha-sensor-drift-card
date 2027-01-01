@@ -14,6 +14,7 @@ export default {
   "failed": "Verlauf nicht verfügbar",
   "choose": "Zwei bis sieben Sensoren mit derselben Einheit auswählen",
   "area": "Bereich",
+  "animations": "Animationen",
   "illustration_theme": "Illustration",
   "auto": "Automatisch",
   "day": "Tag",

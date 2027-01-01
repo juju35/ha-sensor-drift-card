@@ -14,6 +14,7 @@ export default {
   "failed": "Zgodovina ni na voljo",
   "choose": "Izberite od 2 do 7 senzorjev z isto enoto",
   "area": "Območje",
+  "animations": "Animacije",
   "illustration_theme": "Ilustracija",
   "auto": "Samodejno",
   "day": "Dan",

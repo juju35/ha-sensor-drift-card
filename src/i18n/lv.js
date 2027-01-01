@@ -14,6 +14,7 @@ export default {
   "failed": "Vēsture nav pieejama",
   "choose": "Izvēlieties 2–7 sensorus ar vienādu mērvienību",
   "area": "Zona",
+  "animations": "Animācijas",
   "illustration_theme": "Ilustrācija",
   "auto": "Automātiski",
   "day": "Diena",

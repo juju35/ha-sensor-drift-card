@@ -14,6 +14,7 @@ export default {
   "failed": "Cronologia non disponibile",
   "choose": "Scegli da 2 a 7 sensori con la stessa unità",
   "area": "Area",
+  "animations": "Animazioni",
   "illustration_theme": "Illustrazione",
   "auto": "Automatico",
   "day": "Giorno",

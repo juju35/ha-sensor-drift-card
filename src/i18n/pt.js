@@ -14,6 +14,7 @@ export default {
   "failed": "Histórico indisponível",
   "choose": "Escolha de 2 a 7 sensores com a mesma unidade",
   "area": "Área",
+  "animations": "Animações",
   "illustration_theme": "Ilustração",
   "auto": "Automático",
   "day": "Dia",

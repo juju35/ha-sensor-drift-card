@@ -14,6 +14,7 @@ export default {
   "failed": "Nincs előzmény",
   "choose": "Válasszon 2–7 azonos mértékegységű érzékelőt",
   "area": "Terület",
+  "animations": "Animációk",
   "illustration_theme": "Illusztráció",
   "auto": "Automatikus",
   "day": "Nappal",
